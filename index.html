@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradeLane Desk — Open Agentic Cross-Border Landed-Cost &amp; Tariff Workbench</title>
+  <meta name="description" content="Open Agentic Web workbench for cross-border landed cost, FTA/Section 301 tariffs, sly_data privacy, live Recalled? peer screening, and WebCrypto SHA-256 quote receipts." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assistant.css" />
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">TL</span>
+        <div>
+          <h1>TradeLane Desk</h1>
+          <p class="brand-sub">Open Agentic Cross-Border Tariff, Landed-Cost &amp; Compliance Workbench</p>
+        </div>
+      </div>
+      <nav class="spec-links" aria-label="Open Agentic Web Artifacts">
+        <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+        <a href="./tradelane_desk.network.json" target="_blank" rel="noopener">network.json</a>
+        <a href="./bridge/action-bridge.html" target="_blank" rel="noopener">action-bridge</a>
+        <a href="./lib/oaw-receipt.mjs" target="_blank" rel="noopener">oaw-receipt.mjs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-strip">
+      <div>
+        <span class="badge">MVP Profile 0.3 · Zero-Key Workbench + BYOK 3-Agent Network</span>
+        <h2>Know your real landed cost before wiring a supplier deposit.</h2>
+        <p>
+          Calculate MFN duties, FTA origin savings (EVFTA, UKVFTA, USMCA), Section 301 / reciprocal tariffs, import VAT, and customs fees
+          100% in your browser. Your supplier name, FOB unit cost, and target retail margin stay locked in browser-local
+          <strong>sly_data</strong> — never leaked when our assistant consults live peer agents like
+          <a href="https://chen931222.github.io/recalled/" target="_blank" rel="noopener">Recalled?</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="workbench-grid" aria-label="Landed Cost Workbench">
+      <div class="card">
+        <div class="card-head">
+          <h3>1. Shipment Configuration</h3>
+          <span class="pill">Zero API Key Needed</span>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            <span>Trade Corridor</span>
+            <select id="corridor-select"></select>
+          </label>
+          <label>
+            <span>HS-6 Product Category</span>
+            <select id="hs-select"></select>
+          </label>
+          <label>
+            <span>Quantity (units)</span>
+            <input id="qty-input" type="number" min="1" max="100000" value="250" />
+          </label>
+          <label>
+            <span>Shipping Mode</span>
+            <select id="mode-select">
+              <option value="ocean_lcl">Ocean LCL (Consolidated)</option>
+              <option value="ocean_fcl">Ocean FCL (Container)</option>
+              <option value="air_express">Air Express</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="sly-box">
+          <div class="sly-head">
+            <strong>Browser-Local <code>sly_data</code> (Commercial Trade Secrets)</strong>
+            <span class="sly-tag">Deny-by-default · Never sent to peers</span>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>Unit FOB Cost (USD)</span>
+              <input id="fob-input" type="number" min="0.01" step="0.50" value="42.00" />
+            </label>
+            <label>
+              <span>Target Retail Price (USD)</span>
+              <input id="retail-input" type="number" min="0.01" step="1.00" value="119.00" />
+            </label>
+            <label class="span-2">
+              <span>Private Supplier Name</span>
+              <input id="supplier-input" type="text" value="Saigon Precision Mobility Co. (private sly_data)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="options-row">
+          <label class="checkbox-label">
+            <input id="fta-checkbox" type="checkbox" checked />
+            <span>Qualifying FTA Certificate of Origin (EVFTA EUR.1 / UKVFTA / USMCA)</span>
+          </label>
+        </div>
+
+        <div class="seal-row">
+          <label class="importer-label">
+            <span>Importer Name (for SHA-256 Receipt)</span>
+            <input id="importer-input" type="text" value="TuNguyen Trading LLC" maxlength="80" />
+          </label>
+          <button id="seal-quote-btn" type="button" class="btn-primary">Seal SHA-256 Quote Receipt</button>
+        </div>
+        <p id="form-error" class="form-error" role="alert"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>2. Landed-Cost Waterfall &amp; Compliance</h3>
+          <span class="pill accent">2026 Q4 Reference Schedule</span>
+        </div>
+
+        <p id="lane-meta" class="lane-meta"></p>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <span class="kpi-label">Total Landed Cost</span>
+            <strong id="kpi-total-landed">$0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Landed / Unit</span>
+            <strong id="kpi-per-unit">$0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Duties + VAT + Fees</span>
+            <strong id="kpi-duty-fees">$0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Est. Gross Margin</span>
+            <strong id="kpi-margin">—</strong>
+          </div>
+        </div>
+
+        <table class="waterfall-table">
+          <thead>
+            <tr>
+              <th>Cost Component</th>
+              <th>Share</th>
+              <th class="num">USD</th>
+            </tr>
+          </thead>
+          <tbody id="waterfall-rows"></tbody>
+        </table>
+
+        <div id="recall-peer-banner" class="peer-banner" hidden>
+          <strong>Live Peer Recall Screening Available:</strong>
+          This HS category covers baby &amp; kids gear. Ask the assistant below to check
+          <a href="https://chen931222.github.io/recalled/" target="_blank" rel="noopener">Recalled?</a>
+          for active U.S. CPSC / Health Canada recalls (runs after your consent card; private FOB &amp; supplier stay redacted).
+        </div>
+
+        <div class="compliance-box">
+          <h4>Mandatory Import Compliance Checklist</h4>
+          <ul id="compliance-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card receipts-section" aria-label="Tamper-Evident SHA-256 Receipts">
+      <div class="card-head">
+        <h3>3. Sealed WebCrypto SHA-256 Quote Receipts (<code>lib/oaw-receipt.mjs</code>)</h3>
+        <span class="pill">Reusable Open-Source Community Module</span>
+      </div>
+      <p class="sub-lead">
+        Every sealed quote is hashed deterministically with WebCrypto SHA-256 and strips private <code>sly_data</code> fields.
+        Click <strong>Simulate 1-Byte Tamper</strong> then <strong>Verify Integrity</strong> to test tamper detection live.
+      </p>
+      <div id="receipts-list"></div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask TradeLane Desk</h2>
+      <p>
+        Compare trade lanes and FTA savings, update the shipment workbench, screen baby &amp; kids gear recalls through our live
+        cross-origin peer (Recalled?), or seal a verified SHA-256 quote receipt.
+      </p>
+      <p class="assistant-note">
+        Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.
+      </p>
+      <p id="assistant-status" role="status">
+        Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.
+      </p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>TradeLane Desk</strong> · Open-source Apache-2.0 · Built for the Open Agentic Web Challenge ·
+        Callable by any peer site via <code>bridge/action-bridge.html</code> (<code>get_desk_state</code>, <code>calculate_landed_cost</code>).
+      </p>
+      <p class="muted">
+        Reference tariff estimates only — not a legally binding CBP CROSS or EU BTI customs ruling.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

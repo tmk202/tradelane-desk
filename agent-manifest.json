@@ -1,0 +1,85 @@
+{
+  "brand": "TradeLane Desk Assistant",
+  "networks": [
+    {
+      "name": "tradelane_desk",
+      "front_man": "tradelane_coordinator",
+      "hocon": "./tradelane_desk.network.json",
+      "description": "Calculate cross-border landed costs, compare FTA and Section 301 tariffs, screen baby gear recalls via a live peer agent, and seal tamper-evident SHA-256 quote receipts in your browser.",
+      "tags": [
+        "agentified-website",
+        "cross-border-trade",
+        "tariff-calculator",
+        "sly-data-privacy",
+        "sha256-receipts"
+      ],
+      "sample_queries": [
+        "Compare importing 500 baby strollers (HS 8715.00) at $42 FOB from Vietnam to the US vs Vietnam to the EU with EVFTA.",
+        "Update the workbench to 400 cotton t-shirts (HS 6109.10) on VN-EU at $6.50 FOB with $24 retail and EUR.1 origin certificate.",
+        "Before I import 250 baby strollers to the US, check with Recalled? whether umbrella strollers have recent CPSC recalls.",
+        "Seal a SHA-256 quote receipt for the current shipment under importer name TuNguyen Trading LLC.",
+        "Can you file my CBP customs entry or issue a binding tariff ruling?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://chen931222.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the Recalled? peer in allowed_peers after visitor consent (never sending private sly_data), plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tradelane_desk",
+    "front_man": "tradelane_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f2942"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tradelane_desk",
+        "front_man": "tradelane_coordinator",
+        "aliases": [
+          "tradelane_desk",
+          "tradelane_coordinator"
+        ],
+        "url": "tradelane_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "calculate_landed_cost",
+      "configure_shipment",
+      "seal_quote_receipt"
+    ]
+  }
+}

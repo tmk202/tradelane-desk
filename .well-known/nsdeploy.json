@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tradelane_desk",
+      "front_man": "tradelane_coordinator",
+      "aliases": [
+        "tradelane_desk",
+        "tradelane_coordinator"
+      ],
+      "url": "tradelane_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
